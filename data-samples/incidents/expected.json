@@ -1,0 +1,12 @@
+{
+  "01-payments-pool.md": {"service": "payments", "severity": "high", "root_cause": "database connection pool too small for the new worker count"},
+  "02-checkout-latency.md": {"service": "checkout", "severity": "medium", "root_cause": "price cache TTL set to 0 by a config change"},
+  "03-auth-cert.md": {"service": "auth", "severity": "high", "root_cause": "internal TLS certificate expired"},
+  "04-inventory-sync.md": {"service": "inventory", "severity": "low", "root_cause": null},
+  "05-orders-backlog.md": {"service": "orders", "severity": "medium", "root_cause": "a malformed message retried forever blocked the consumer"},
+  "06-payments-502.md": {"service": "payments", "severity": "medium", "root_cause": null},
+  "07-checkout-disk.md": {"service": "checkout", "severity": "high", "root_cause": "debug logging left on filled the disk"},
+  "08-auth-401.md": {"service": "auth", "severity": "low", "root_cause": "mobile app 4.2 shipped with the staging client id"},
+  "09-inventory-oom.md": {"service": "inventory", "severity": "high", "root_cause": "a cache that never evicted grew past the memory limit"},
+  "10-orders-maintenance.md": {"service": "orders", "severity": "low", "root_cause": null}
+}

@@ -23,3 +23,17 @@ The riskiest part of the project is a small local model picking the wrong tool, 
 - The first call after a model loads is slower (10–14 s vs 3–5 s).
 
 Removed `qwen3.5:4b` and `llama3.2:3b` after the test.
+
+## 2. Extractor: schema-held JSON, one retry, null over a guess (21 Dec 2026)
+
+`extract.py` sends `Incident.model_json_schema()` as `format`, validates with Pydantic, and on a bad reply sends the error back once. The system prompt says to leave `root_cause` null unless the write-up states it as confirmed. 10 sample write-ups; 3 have no confirmed cause (one has a suspected cause that was never confirmed).
+
+| Prompt | Service | Severity | Invalid after retry | Invented causes | Stated causes missed | Time |
+|---|---|---|---|---|---|---|
+| v1: rules only | 9/10 | 10/10 | 0 | 0 | 2 (07, 08) | 104 s |
+| v2: rules + one example of an unconfirmed cause | 9/10 | 10/10 | 0 | 0 | 1 (08) | 88 s |
+
+- **Kept v2.** One example made the model more willing to state a cause that is there, without inventing one.
+- **Service miss:** "inventory sync" for a job of the inventory service. A list of known services in the prompt or schema (an `enum`) would fix it.
+- **08 is missed both times:** the cause is in a sentence that never says "cause" ("shipped with the staging client id"). On 07 v2 says "disk full", which is the symptom, not why it filled.
+- **Erring toward null is the right side to fail on:** a missed cause is visible, an invented one is trusted.

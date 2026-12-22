@@ -41,3 +41,21 @@ Removed `qwen3.5:4b` and `llama3.2:3b` after the test.
 ## 3. Tool loop: our code decides what runs (21 Dec 2026)
 
 `tool_loop.py`: at most 5 steps and 180 s. Arguments are checked against an allowlist before a tool runs, unknown tools are refused, and a tool's exception goes back to the model as its result, so it can recover. Tests use a fake client with the same `chat()` method, so all of them run in under a second without a model.
+
+## 4. Chunking: by heading, capped at 400 words (21 Dec 2026)
+
+153 files: Prometheus docs (70), PromQL pages from prometheus/prometheus (7), Docker Compose (46), networking (14) and logging (16). Embedded with `nomic-embed-text` (`search_document: ` prefix plus the heading path), searched with cosine similarity in NumPy.
+
+| Chunking | Chunks | Median words | Embedding time, all files |
+|---|---|---|---|
+| By heading (`#`–`###`), sections over 400 words split into 200-word windows, under 15 words joined to the next | 1,593 | 121 | 475 s (0.30 s/chunk) |
+| Fixed 200 words, 30-word overlap | 1,206 | 200 | 482 s (0.40 s/chunk) |
+
+On 5 real questions both found the right file every time, with near-equal top scores. **Picked heading chunks:**
+- The top hit names the exact section ("Bridge network driver > Differences between user-defined bridges and the default bridge"), which is what a citation needs on Day 4.
+- Fixed chunks often fill the top 5 with overlapping pieces of one file; heading chunks spread across sections.
+- The 400-word cap is there because Ollama's `nomic-embed-text` reads at most 2,048 tokens and cuts the rest silently.
+
+**Gap found:** "How do I make a Compose service restart automatically?" finds nothing useful. `restart:` is documented in the Compose file reference (`content/reference/compose-file/`), outside the folders I took. Add it on Day 4 or 5, or the golden set will mark this as a retrieval failure.
+
+Vectors are saved in `data/index/` and cached by content hash in `data/cache.sqlite`, so nothing is embedded twice.

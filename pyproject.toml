@@ -1,0 +1,21 @@
+[project]
+name = "faulthound"
+version = "0.1.0"
+description = "An agent that finds out why a small system is failing, on local models."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "numpy>=2.5.5",
+    "ollama>=0.6.5",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

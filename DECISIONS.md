@@ -37,3 +37,7 @@ Removed `qwen3.5:4b` and `llama3.2:3b` after the test.
 - **Service miss:** "inventory sync" for a job of the inventory service. A list of known services in the prompt or schema (an `enum`) would fix it.
 - **08 is missed both times:** the cause is in a sentence that never says "cause" ("shipped with the staging client id"). On 07 v2 says "disk full", which is the symptom, not why it filled.
 - **Erring toward null is the right side to fail on:** a missed cause is visible, an invented one is trusted.
+
+## 3. Tool loop: our code decides what runs (21 Dec 2026)
+
+`tool_loop.py`: at most 5 steps and 180 s. Arguments are checked against an allowlist before a tool runs, unknown tools are refused, and a tool's exception goes back to the model as its result, so it can recover. Tests use a fake client with the same `chat()` method, so all of them run in under a second without a model.
